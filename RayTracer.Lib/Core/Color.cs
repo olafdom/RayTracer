@@ -42,12 +42,26 @@ public readonly struct Color
     
     public static Color operator *(Color c, Vec3 v) => new Color(c.R * v.X, c.G * v.Y, c.B * v.Z);
 
-    public (byte r, byte g, byte b) ToRgb255()
+    //Tone Mapping Reinhard Formula [0 - inf) -> [0, 1)
+    private static float SimpleReinhardToneMapping(float c) => c / (c + 1.0f);
+    
+    //Tone Mapping Aces Filmic Formula
+    private static float AcesFilmicToneMapping(float c)
     {
-        //Tone Mapping Reinhard Formula [0 - inf) -> [0, 1)
-        float mappedR = R / (R + 1.0f);
-        float mappedG = G / (G + 1.0f);
-        float mappedB = B / (B + 1.0f);
+        c = MathF.Max(0, c);
+        
+        c *= 0.6f;
+        float mapped = c * (2.51f * c + 0.03f) / (c * (2.43f * c + 0.59f) + 0.14f);
+        return Math.Clamp(mapped, 0.0f, 1.0f);
+    }
+    
+
+    public (byte r, byte g, byte b) ToRgb24()
+    {
+        
+        float mappedR = AcesFilmicToneMapping(R);
+        float mappedG = AcesFilmicToneMapping(G);
+        float mappedB = AcesFilmicToneMapping(B);
         
         //Gamma
         float r = MathF.Sqrt(MathF.Max(0, mappedR));
@@ -57,6 +71,25 @@ public readonly struct Color
         byte byteR = (byte)(Math.Clamp(r, 0.0f, 0.999f) * 256);
         byte byteG = (byte)(Math.Clamp(g, 0.0f, 0.999f) * 256);
         byte byteB = (byte)(Math.Clamp(b, 0.0f, 0.999f) * 256);
+
+        return (byteR, byteG, byteB);
+    }
+
+    public (ushort R, ushort G, ushort B) ToRgb48()
+    {
+        float mappedR = AcesFilmicToneMapping(R);
+        float mappedG = AcesFilmicToneMapping(G);
+        float mappedB = AcesFilmicToneMapping(B);
+        
+        //Gamma
+        float r = MathF.Sqrt(MathF.Max(0, mappedR));
+        float g = MathF.Sqrt(MathF.Max(0, mappedG));
+        float b = MathF.Sqrt(MathF.Max(0, mappedB));
+        
+        //using Round not to lose perfect white (avoid rounding down always)
+        ushort byteR = (ushort)MathF.Round(Math.Clamp(r, 0.0f, 1.0f) * 65535.0f);
+        ushort byteG = (ushort)MathF.Round(Math.Clamp(g, 0.0f, 1.0f) * 65535.0f);
+        ushort byteB = (ushort)MathF.Round(Math.Clamp(b, 0.0f, 1.0f) * 65535.0f);
 
         return (byteR, byteG, byteB);
     }

@@ -35,7 +35,7 @@ public class Image
             {
                 Color color = this[x, y];
                 
-                (byte r, byte g, byte b) = color.ToRgb255();
+                (byte r, byte g, byte b) = color.ToRgb24();
         
                 sw.Write(r);
                 sw.Write(' ');
