@@ -1,14 +1,23 @@
-﻿using RayTracer.Lib.Core;
+﻿#define BENCHMARK
+
+using RayTracer.Lib.Core;
 using RayTracer.Lib.Materials;
 using RayTracer.Lib.Objects;
 using RayTracer.Lib.Rendering;
+using System.Diagnostics;
 
 namespace RayTracer.App;
 
 class Program
 {
+    [Conditional("BENCHMARK")]
+    static void LogElapsed(long start)
+        => Console.WriteLine($"[LOG] Execution time: {Stopwatch.GetElapsedTime(start).TotalSeconds:F1} s");
+    
     static void Main(string[] args)
     {
+        long start = Stopwatch.GetTimestamp();
+        
         Scene world = new Scene();
         world.AddObject(new Sphere(new (0, 0, 0), 100.0f, new EmissiveMaterial(color:new (0.7f, 0.8f, 1.0f), intensity:1.5f))); //SKY
         world.AddObject(new Sphere(new (50, 100, 50), 50.0f, new EmissiveMaterial(color:new (1.0f, 0.8f, 0.5f), intensity:10f))); //SUN
@@ -33,5 +42,7 @@ class Program
         Image image = renderer.Render(cam, world);
         //Console.WriteLine(image.ToPpm());
         image.GeneratePpm();
+        
+        LogElapsed(start);
     }
 }

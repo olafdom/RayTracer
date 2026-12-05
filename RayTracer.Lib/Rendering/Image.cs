@@ -24,27 +24,6 @@ public class Image
 
     public void GeneratePpm()
     {
-        /*StringBuilder sb = new StringBuilder();
-        sb.AppendLine("P3");
-        sb.AppendLine($"{Width} {Height}");
-        sb.AppendLine("255");
-
-        for (int y = 0; y < Height; ++y)
-        {
-            for (int x = 0; x < Width; ++x)
-            {
-                Color color = this[x, y];
-                
-                (byte r, byte g, byte b) = color.ToRgb255();
-        
-                sb.Append($"{r} {g} {b}\t");
-                sb.Append("\t");
-            }
-            sb.AppendLine();
-        }
-        
-        return sb.ToString();*/
-        
         using StreamWriter sw = new StreamWriter("image.ppm");
         sw.WriteLine("P3");
         sw.WriteLine($"{Width} {Height}");
