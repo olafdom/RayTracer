@@ -15,28 +15,36 @@ public readonly struct Aabb
         float.IsNegativeInfinity(IntervalX.Min) || float.IsPositiveInfinity(IntervalX.Max) ||
         float.IsNegativeInfinity(IntervalY.Min) || float.IsPositiveInfinity(IntervalY.Max) ||
         float.IsNegativeInfinity(IntervalZ.Min) || float.IsPositiveInfinity(IntervalZ.Max);
+
+    private static Interval PadToMinimum(Interval interval)
+    {
+        const float delta = 0.0001f;
+        return (interval.Length >= 0f && interval.Length < delta)
+            ? interval.Expand(delta * 0.5f)
+            : interval;
+    }
     
     //Constructor taking only two points (two corners of a box), which is enough as it is Axis-Aligned
     public Aabb(Vec3 a, Vec3 b)
     {
-        IntervalX = new Interval(MathF.Min(a.X, b.X), MathF.Max(a.X, b.X));
-        IntervalY = new Interval(MathF.Min(a.Y, b.Y), MathF.Max(a.Y, b.Y));
-        IntervalZ = new Interval(MathF.Min(a.Z, b.Z), MathF.Max(a.Z, b.Z));
+        IntervalX = PadToMinimum(new Interval(MathF.Min(a.X, b.X), MathF.Max(a.X, b.X)));
+        IntervalY = PadToMinimum(new Interval(MathF.Min(a.Y, b.Y), MathF.Max(a.Y, b.Y)));
+        IntervalZ = PadToMinimum(new Interval(MathF.Min(a.Z, b.Z), MathF.Max(a.Z, b.Z)));
     }
     
     //Constructor making a box covering two boxes
     public Aabb(Aabb a, Aabb b)
     {
-        IntervalX = Interval.Enclose(a.IntervalX, b.IntervalX);
-        IntervalY = Interval.Enclose(a.IntervalY, b.IntervalY);
-        IntervalZ = Interval.Enclose(a.IntervalZ, b.IntervalZ);
+        IntervalX = PadToMinimum(Interval.Enclose(a.IntervalX, b.IntervalX));
+        IntervalY = PadToMinimum(Interval.Enclose(a.IntervalY, b.IntervalY));
+        IntervalZ = PadToMinimum(Interval.Enclose(a.IntervalZ, b.IntervalZ));
     }
 
     public Aabb(Interval x, Interval y, Interval z)
     {
-        IntervalX = x;
-        IntervalY = y;
-        IntervalZ = z;
+        IntervalX = PadToMinimum(x);
+        IntervalY = PadToMinimum(y);
+        IntervalZ = PadToMinimum(z);
     }
     
     public Aabb(Aabb other)
@@ -48,9 +56,10 @@ public readonly struct Aabb
 
     public Aabb(float a, float b)
     {
-        IntervalX = new Interval(a, b);
-        IntervalY = new Interval(a, b);
-        IntervalZ = new Interval(a, b);
+        Interval padded = PadToMinimum(new Interval(a, b));
+        IntervalX = padded;
+        IntervalY = padded;
+        IntervalZ = padded;
     }
 
     public int LongestAxis()

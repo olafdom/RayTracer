@@ -4,6 +4,8 @@ public readonly struct Interval
 {
     public float Min { get; }
     public float Max { get; }
+    
+    public float Length => Max - Min;
 
     public Interval(float min, float max)
     {
@@ -28,4 +30,10 @@ public readonly struct Interval
     {
         return new Interval(MathF.Max(min, Min), MathF.Min(max, Max));
     }
+
+    public Interval Expand(float delta)
+    {
+        return new  Interval(Min - delta, Max + delta);
+    }
+    
 }
