@@ -11,4 +11,8 @@
       <ProjectReference Include="..\RayTracer.Lib\RayTracer.Lib.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    </ItemGroup>
+
 </Project>

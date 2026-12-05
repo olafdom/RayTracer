@@ -6,6 +6,9 @@
 #ppm files
 *.ppm
 
+#png files
+image.png
+
 # dotenv files
 .env
 
