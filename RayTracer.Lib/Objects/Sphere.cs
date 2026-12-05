@@ -3,7 +3,7 @@ using RayTracer.Lib.Materials;
 
 namespace RayTracer.Lib.Objects;
 
-public readonly struct Sphere : IHittable
+public sealed class Sphere : IHittable
 {
     public Vec3 Center { get; }
     public float Radius { get; }    

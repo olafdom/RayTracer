@@ -31,6 +31,7 @@ class Program
         };
         
         Image image = renderer.Render(cam, world);
-        Console.WriteLine(image.ToPpm());
+        //Console.WriteLine(image.ToPpm());
+        image.GeneratePpm();
     }
 }

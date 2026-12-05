@@ -66,7 +66,11 @@ public readonly struct Vec3
         );
     }
 
-    public bool NearZero() => MathF.Abs(X) < 1E-015f && MathF.Abs(X) < 1E-15f && MathF.Abs(X) < 1E-15f;
+    public bool NearZero()
+    {
+        const float eps = 1e-8f;
+        return MathF.Abs(X) < eps && MathF.Abs(Y) < eps && MathF.Abs(Z) < eps;
+    }
 
     public static Vec3 RandomInUnitSphere()
     {

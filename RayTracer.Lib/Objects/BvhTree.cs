@@ -2,9 +2,9 @@
 
 namespace RayTracer.Lib.Objects;
 
-public class BvhTree : IHittable
+public sealed class BvhTree : IHittable
 {
-    private class BvhNode : IHittable
+    private sealed class BvhNode : IHittable
     {
         private readonly IHittable _left;
         private readonly IHittable? _right;

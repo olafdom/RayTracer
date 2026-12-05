@@ -3,7 +3,7 @@ using RayTracer.Lib.Materials;
 
 namespace RayTracer.Lib.Objects;
 
-public readonly struct Plane : IHittable
+public sealed class Plane : IHittable
 {
     private const float Epsilon = 1e-6f;
     public Vec3 Normal { get; }
