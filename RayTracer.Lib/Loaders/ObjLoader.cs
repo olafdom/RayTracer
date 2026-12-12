@@ -11,6 +11,8 @@ public class ObjLoader
     {
         List<Vec3> vertices = new();
         List<IHittable> hittables = new();
+        Dictionary<string, Material> materials = new();
+        Material currentMaterial = new Lambertian(new Vec3(0f, 0f, 0f));
 
         foreach (var line in File.ReadAllLines(path))
         {
@@ -18,7 +20,7 @@ public class ObjLoader
             string cleanLine = commentIndex >= 0 ? line[..commentIndex] : line;
             var splitLine = cleanLine.Trim().Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
 
-            if (splitLine.Length < 4 || splitLine[0] == "#")
+            if (splitLine.Length < 2 || splitLine[0] == "#")
                 continue;
             
             string op =  splitLine[0];
@@ -55,10 +57,20 @@ public class ObjLoader
                         Vec3 n = Vec3.CrossProduct(vB - vA, vC - vA);
                         if (n.LengthSquared <= 1e-12f)
                             continue;
-                        hittables.Add(new Triangle(vA, vB, vC, material));
+                        hittables.Add(new Triangle(vA, vB, vC, currentMaterial));
                     }
                     break;
                 case "#":
+                    break;
+                case "mtllib":
+                    string directory = Path.GetDirectoryName(path) ?? "";
+                    string mtlPath = Path.Combine(directory, splitLine[1]);
+                    
+                    var mtlLoader = new MtlLoader();
+                    materials = mtlLoader.Load(mtlPath);
+                    break;
+                case "usemtl":
+                    currentMaterial = materials.GetValueOrDefault(splitLine[1], material);
                     break;
             }
         }
