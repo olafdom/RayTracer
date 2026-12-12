@@ -32,20 +32,49 @@ public class Renderer
     
     private static Color RayColor(in Ray ray, int depth, IHittable world)
     {
-        if (depth <= 0)
-            return new Color(0, 0, 0);
-        
-        if (!world.Hit(in ray, new (0.001f, float.PositiveInfinity), out HitInfo hitInfo))
-            return new Color(0, 0, 0);
-        
-        Color emitted = hitInfo.Material.Emit(); 
-        
-        if (hitInfo.Material.Scatter(in ray, ref hitInfo, out Vec3 attenuation, out Ray scattered))
+        Ray currentRay = ray;
+        Vec3 colorPower = new Vec3(1f, 1f, 1f);
+        Color resultColor = new Color(0, 0, 0);
+
+        for (int bounce = 0; bounce < depth; bounce++)
         {
-            Color scatteredColor = RayColor(scattered, depth - 1, world);
-            return emitted + (attenuation * scatteredColor);
+            if (!world.Hit(in currentRay, new (0.001f, float.PositiveInfinity), out HitInfo hitInfo))
+                break;
+
+            Color emitted = hitInfo.Material.Emit();
+            resultColor = resultColor + (colorPower * emitted);
+
+            if (!hitInfo.Material.Scatter(in currentRay, ref hitInfo, out Vec3 attenuation, out Ray scattered))
+                break;
+
+            colorPower = new Vec3(  
+                colorPower.X * attenuation.X,
+                colorPower.Y * attenuation.Y,
+                colorPower.Z * attenuation.Z
+            );
+            
+            /*
+             * Russian Roulette Method
+             * Ending scattering of some rays, before they reach maxDepth
+             * Darker Color => more chance for the ray to stop scattering
+             * generating random number from [0,1], if it is greater than brightest R,G,B then break
+             */
+            if (bounce >= 3)
+            {
+                float p = MathF.Max(colorPower.X, MathF.Max(colorPower.Y, colorPower.Z));
+                if (p <= 0f)
+                    break;
+
+                p = Math.Clamp(p, 0.05f, 0.95f);
+                if (Random.Shared.NextSingle() > p)
+                    break;
+
+                colorPower = colorPower / p;
+            }
+
+            currentRay = scattered;
         }
-        
-        return emitted;
+
+        return resultColor;
     }
 }
