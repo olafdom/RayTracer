@@ -12,7 +12,7 @@ public class Scene : IHittable
     
     private volatile BvhTree? _bvhTree;
     private readonly List<IHittable> _unboundedObjects = new();
-    private readonly object _bvhLock = new();
+    private readonly Lock _bvhLock = new();
 
     private BvhTree BuildBvhTree()
     {
