@@ -19,6 +19,13 @@ public readonly struct Color
         G = color.G;
         B = color.B;
     }
+
+    public Color(Vec3 color)
+    {
+        R = color.X;
+        G = color.Y;
+        B = color.Z;
+    }
     
     public static Color operator -(Color a) => new Color(-a.R, -a.G, -a.B);
     
